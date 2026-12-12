@@ -4,13 +4,17 @@
 ##                        server in the repo README) and reports each step.
 ##   GET /slow            asks the echo server on 9001 to wait 35 s: the first
 ##                        `poll!` gives TimedOut after 30 s, the second the reply.
+##   GET /urls            checks that `wss://` is `Unsupported`, a bad URL is
+##                        `BadUrl` (neither connects), and that `tls` has no
+##                        effect on a `ws://` URL (needs the echo server).
 ##   GET /surreal         sends a JSON `ping` RPC to SurrealDB at
 ##                        ws://127.0.0.1:8000/rpc and returns the reply.
 app [Context, program] {
 	bws_ws: "../src/main.roc",
 	http: "https://github.com/roc-lang/http/releases/download/1.0.0/6ZUwqYhCS8PU9Mo6MF7oV82ET2o7KYb57CLKDq4cq4sS.tar.zst",
 	pf: platform "https://github.com/roc-lang/basic-webserver/releases/download/0.22.0/BM2BUXA8mwbcoKPUfRV8cLtsUdnsSBPwjNLPRUJQAQ7Q.tar.zst",
-	ws: "https://github.com/Karakatiza666/roc-websocket/releases/download/0.0.7/EBNZjRmQ5PZiJAE5UMUFePtQFdb1FnsQX1qagVuiCwM9.tar.zst",
+	# TODO(release 0.0.5): replace this path with the roc-websocket 0.0.8 release URL.
+	ws: "../../roc-websocket/src/main.roc",
 }
 
 import pf.Server
@@ -41,7 +45,8 @@ respond! = |request, _context| {
 			"/echo" => echo!(query.drop_prefix("port="))
 			"/surreal" => surreal!({})
 			"/slow" => slow!({})
-			_ => Ok("try /echo or /surreal\n")
+			"/urls" => urls!(query.drop_prefix("port="))
+			_ => Ok("try /echo, /urls, /slow or /surreal\n")
 		}
 	(status, body) =
 		match result {
@@ -146,4 +151,25 @@ slow! = |{}| {
 	(c3, second) = c2.poll!()?
 	_ = Ws.close_and_wait!(WsClient.ops, c3, 1000, "")?
 	Ok("first poll: ${Str.inspect(first)}\nsecond poll: ${Str.inspect(second)}\n")
+}
+
+## `wss://` and a bad URL fail before any connect. A `ws://` URL ignores `tls`.
+urls! : Str => Try(Str, WsClient.Error)
+urls! = |port| {
+	var $lines = []
+	for url in ["wss://127.0.0.1:1/", "wss://[::1]/chat", "https://127.0.0.1/", "ws://127.0.0.1:99999/", "ws://127.0.0.1/#top"] {
+		line =
+			match WsClient.connect!({ url, tls: { trust: DangerAcceptInvalidCerts } }) {
+				Ok(_) => "${url}: opened"
+				Err(Unsupported(why)) => "${url}: Unsupported(\"${why}\")"
+				Err(BadUrl(why)) => "${url}: BadUrl(\"${why}\")"
+				Err(other) => "${url}: ${Str.inspect(other)}"
+			}
+		$lines = $lines.append(line)
+	}
+	# tls is ignored on ws://: this opens like a request without it.
+	opened = WsClient.connect!({ url: "ws://127.0.0.1:${if (port == "") "9001" else port}/", tls: { trust: AddPem([]) } })?
+	closure = Ws.close_and_wait!(WsClient.ops, opened.conn, 1000, "")?
+	$lines = $lines.append("ws:// with tls: opened, closed ${Str.inspect(closure.code)}")
+	Ok("${Str.join_with($lines, "\n")}\n")
 }

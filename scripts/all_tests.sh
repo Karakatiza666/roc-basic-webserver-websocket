@@ -30,4 +30,13 @@ if [[ "${1:-}" == "--e2e" ]]; then
 	echo "$reply"
 	grep -q 'closed: { by: Us, clean: True, code: 1000' <<<"$reply"
 	grep -q 'server closed: { by: Peer, clean: True, code: 4000' <<<"$reply"
+	# wss:// is Unsupported and a bad URL is BadUrl, with no connect; tls is ignored on ws://.
+	urls="$(curl -s -m 60 http://127.0.0.1:8088/urls)"
+	echo "$urls"
+	grep -q '^wss://127.0.0.1:1/: Unsupported("wss:// needs TLS' <<<"$urls"
+	grep -q '^wss://\[::1\]/chat: Unsupported(' <<<"$urls"
+	grep -q '^https://127.0.0.1/: BadUrl(' <<<"$urls"
+	grep -q '^ws://127.0.0.1:99999/: BadUrl(' <<<"$urls"
+	grep -q '^ws://127.0.0.1/#top: BadUrl(' <<<"$urls"
+	grep -q '^ws:// with tls: opened' <<<"$urls"
 fi

@@ -3,12 +3,12 @@ import pf.File
 import pf.Path
 import ws.Ws
 import ws.Client
-import ws.Handshake
 
-## WebSocket clients for basic-webserver 0.20.0, over `pf.Tcp` and the pure
+## WebSocket clients for basic-webserver 0.22.0, over `pf.Tcp` and the pure
 ## client of roc-websocket.
 ##
-## Plain `ws://` only (the platform's Tcp has no TLS), and only within one
+## Plain `ws://` only (the platform's Tcp has no TLS: `wss://` is
+## `Unsupported`, and `request.tls` has no effect), and only within one
 ## request handler or one SSE transition: basic-webserver has no WebSocket
 ## server and no way to keep a connection across requests.
 ##
@@ -60,21 +60,29 @@ WsClient :: [].{
 
 	## Connect to `request.url` (`ws://host[:port]/path`) and do the handshake.
 	##
+	## `Client.connect!` reads the URL: a URL that is not a valid `ws://` or
+	## `wss://` URL is `BadUrl`. A `wss://` URL is `Unsupported`, because the
+	## platform's Tcp has no TLS; nothing is connected. `request.tls` has no
+	## effect on a `ws://` URL.
+	##
 	## ```roc
 	## opened = WsClient.connect!({ url: "ws://127.0.0.1:9001/", protocols: ["echo"] })?
 	## conn = opened.conn.send!(Text("hi"))?
 	## (conn2, reply) = conn.receive!()?
 	## ```
 	connect! : Ws.ConnectRequest => Try(Ws.Opened(WsClient.Conn), WsClient.Error)
-	connect! = |request| {
-		url = Handshake.parse_url(request.url).map_err(|BadUrl(why)| Refused(why))?
-		if url.secure {
-			return Err(Refused("wss:// needs TLS, which basic-webserver's Tcp does not have"))
+	connect! = |request| Client.connect!(WsClient.transport, WsClient.dial!, request)
+
+	## Open the stream to `endpoint`. `Plain` connects with `Tcp.connect!` and
+	## makes the link. `Tls(_)` is `Unsupported`, before any connect, whatever
+	## the `trust` is: the adapter never falls back to a plain stream.
+	dial! : Client.Endpoint => Try(WsClient.Link, WsClient.Error)
+	dial! = |endpoint| match endpoint.tls {
+		Plain => {
+			tcp = Tcp.connect!(endpoint.host, endpoint.port).map_err(|err| Connect(Tcp.connect_err_to_str(err)))?
+			WsClient.link!(tcp)
 		}
-		host = url.host.drop_prefix("[").drop_suffix("]")
-		tcp = Tcp.connect!(host, url.port).map_err(|err| Connect(Tcp.connect_err_to_str(err)))?
-		link = WsClient.link!(tcp)?
-		Client.open!(WsClient.transport, link, request)
+		Tls(_) => Err(Unsupported("wss:// needs TLS, which basic-webserver's Tcp does not have"))
 	}
 
 	## The operations as a record (`Ws.Raw` and `Ws.Poll`), for code generic
