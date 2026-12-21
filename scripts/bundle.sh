@@ -15,7 +15,7 @@ fi
 
 rm -rf dist
 mkdir dist
-"$ROC" bundle src/main.roc --output-dir dist >&2
+"$ROC" bundle src/main.roc src/package.toml --output-dir dist >&2
 asset=$(echo dist/*.tar.zst)
 zstd -dc "$asset" | tar -t >&2
 echo "asset: $asset"

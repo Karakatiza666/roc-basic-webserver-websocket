@@ -1,0 +1,3 @@
+description = "WebSocket client (ws://) for basic-webserver 0.22.0 request handlers, built on roc-websocket"
+tags = ["websocket", "basic-webserver", "client", "network", "webserver"]
+license = "UPL-1.0"
