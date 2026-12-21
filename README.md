@@ -8,7 +8,7 @@ handler to talk to a WebSocket server and answer over HTTP.
 app [Context, program] {
 	pf: platform "https://github.com/roc-lang/basic-webserver/releases/download/0.22.0/BM2BUXA8mwbcoKPUfRV8cLtsUdnsSBPwjNLPRUJQAQ7Q.tar.zst",
 	ws: "https://github.com/Karakatiza666/roc-websocket/releases/download/0.0.8/7c51Mq2B72T3iDhMbEXPgEso3r7AG2XRwLRm6CqDwqWq.tar.zst",
-	bws_ws: "https://github.com/Karakatiza666/roc-basic-webserver-websocket/releases/download/0.0.5/<hash>.tar.zst",
+	bws_ws: "https://github.com/Karakatiza666/roc-basic-webserver-websocket/releases/download/0.0.5/GR7DcNdqpY9yPqhNY2tbZe9XH2xmAR87G7Mt1MxdvLMw.tar.zst",
 }
 
 import ws.Ws
@@ -25,7 +25,6 @@ ask! = |text| {
 ```
 
 The app must name exactly the platform URL above (one platform per build).
-The `<hash>` of this package is in the release notes of 0.0.5.
 Each call returns the updated connection: keep using the newest one.
 
 ## API
@@ -192,7 +191,7 @@ ROC=/path/to/roc scripts/all_tests.sh --e2e    # also a live run against tests/e
 `ws://`), `/slow` (`poll!` across the 30 s deadline) and `/surreal` (a JSON `ping` RPC to SurrealDB at
 `ws://127.0.0.1:8000/rpc`).
 
-The release URL (`<hash>` above) is printed by `scripts/bundle.sh 0.0.5` and in the
+The release URL (its `<hash>` is the bundle hash) is printed by `scripts/bundle.sh 0.0.5` and in the
 release notes of each [release](https://github.com/Karakatiza666/roc-basic-webserver-websocket/releases).
 
 ```sh
