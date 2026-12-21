@@ -7,7 +7,7 @@ handler to talk to a WebSocket server and answer over HTTP.
 ```roc
 app [Context, program] {
 	pf: platform "https://github.com/roc-lang/basic-webserver/releases/download/0.22.0/BM2BUXA8mwbcoKPUfRV8cLtsUdnsSBPwjNLPRUJQAQ7Q.tar.zst",
-	ws: "https://github.com/Karakatiza666/roc-websocket/releases/download/0.0.8/<hash>.tar.zst",
+	ws: "https://github.com/Karakatiza666/roc-websocket/releases/download/0.0.8/7c51Mq2B72T3iDhMbEXPgEso3r7AG2XRwLRm6CqDwqWq.tar.zst",
 	bws_ws: "https://github.com/Karakatiza666/roc-basic-webserver-websocket/releases/download/0.0.5/<hash>.tar.zst",
 }
 
@@ -25,10 +25,7 @@ ask! = |text| {
 ```
 
 The app must name exactly the platform URL above (one platform per build).
-The two `<hash>` values are the URLs of the releases of roc-websocket 0.0.8 and
-of this package 0.0.5; the release notes of each give them. Until those
-releases exist, the package builds against a local roc-websocket checkout (see
-Changes, 0.0.5).
+The `<hash>` of this package is in the release notes of 0.0.5.
 Each call returns the updated connection: keep using the newest one.
 
 ## API
@@ -129,13 +126,11 @@ URL or on `wss://`.
 
 A program that matches `Refused` for a bad URL must match `BadUrl` now. Every
 adapter of a program must use the same roc-websocket version.
-roc-basic-cli-websocket gets TLS in its release for roc-websocket 0.0.8.
+roc-basic-cli-websocket 0.0.6 has TLS, on roc-websocket 0.0.9 (the types of
+0.0.8, built on a later Roc nightly).
 
-TODO before the 0.0.5 release: roc-websocket 0.0.8 is not released, so
-`src/main.roc` and `examples/client.roc` name it by a path
-(`../../roc-websocket/src/main.roc`). Replace both with the 0.0.8 release URL
-(`scripts/bundle.sh` stops while a path is in `src/main.roc`), and fill the
-`<hash>` values in this README.
+Added `src/package.toml`, the package's description, tags and licence for the
+Talon registry. `scripts/bundle.sh` puts it in the bundle, next to `main.roc`.
 
 ### 0.0.4
 

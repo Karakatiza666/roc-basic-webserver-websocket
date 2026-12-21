@@ -13,8 +13,7 @@ app [Context, program] {
 	bws_ws: "../src/main.roc",
 	http: "https://github.com/roc-lang/http/releases/download/1.0.0/6ZUwqYhCS8PU9Mo6MF7oV82ET2o7KYb57CLKDq4cq4sS.tar.zst",
 	pf: platform "https://github.com/roc-lang/basic-webserver/releases/download/0.22.0/BM2BUXA8mwbcoKPUfRV8cLtsUdnsSBPwjNLPRUJQAQ7Q.tar.zst",
-	# TODO(release 0.0.5): replace this path with the roc-websocket 0.0.8 release URL.
-	ws: "../../roc-websocket/src/main.roc",
+	ws: "https://github.com/Karakatiza666/roc-websocket/releases/download/0.0.8/7c51Mq2B72T3iDhMbEXPgEso3r7AG2XRwLRm6CqDwqWq.tar.zst",
 }
 
 import pf.Server

@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 export ROC_CACHE_DIR="${ROC_CACHE_DIR:-$PWD/.cache/roc}"
 version="${1:-$(git describe --tags --exact-match 2>/dev/null || echo '<version>')}"
 
-# A bundle must not depend on a local path (the TODO in src/main.roc).
+# A bundle must not depend on a local path.
 if grep -qE '^[[:space:]]*[a-z_]+: "(\.|/)' src/main.roc; then
 	echo "src/main.roc has a path dependency: use the release URL" >&2
 	exit 1
